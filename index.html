@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d28">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="After Midnight: звёздный отсчёт до Нового года">
+  <meta property="og:description" content="Интерактивное звёздное небо, обратный отсчёт и поздравления из созвездий.">
+  <meta name="description" content="Интерактивный звёздный отсчёт до Нового года: вихрь, частицы и поздравления из созвездий.">
+  <title>До Нового года | After Midnight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+<script src="countdown.js" defer></script>
+</head>
+<body class="countdown-page">
+  <div class="sky-glow sky-glow-one" aria-hidden="true"></div>
+  <div class="sky-glow sky-glow-two" aria-hidden="true"></div>
+  <div class="horizon-glow" aria-hidden="true"></div>
+  <canvas id="sky-depth" class="sky-depth" aria-hidden="true"></canvas>
+  <canvas id="motion-trails" class="motion-trails" aria-hidden="true"></canvas>
+  <canvas id="starfield" class="starfield" aria-hidden="true"></canvas>
+
+  <noscript><p class="noscript-note">Для новогоднего отсчёта и звёздной анимации необходимо включить JavaScript.</p></noscript>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div class="header-status"><span class="status-light"></span> НЕБО ГОТОВИТСЯ К ЧУДУ</div>
+    </header>
+
+    <section class="countdown-hero" aria-labelledby="page-title">
+      <div class="eyebrow"><span></span> ОДНА НОЧЬ ДО НОВОЙ ИСТОРИИ <span></span></div>
+      <p class="hero-pretitle">Каждая звезда становится частью большой истории</p>
+      <h1 id="page-title">Время <em>загадывать</em></h1>
+      <p class="hero-description">Смотри, как загорается небо. Новый год уже ближе, чем кажется.</p>
+
+      <div class="date-pill">
+        <span class="date-glyph">✧</span>
+        <span>01 ЯНВАРЯ</span>
+        <i></i>
+        <strong id="date-year">2027</strong>
+      </div>
+
+      <div class="timer-card" id="timer-card">
+        <div class="timer-card-top"><span>ДО ПОЛУНОЧИ ОСТАЛОСЬ</span><span class="clock-label">LOCAL TIME · MIDNIGHT</span></div>
+        <div class="timer" role="timer" aria-live="off" aria-label="Обратный отсчёт до Нового года">
+          <div class="time-unit"><span class="time-value" id="days">00</span><span class="time-label">дней</span></div>
+          <span class="time-colon">:</span>
+          <div class="time-unit"><span class="time-value" id="hours">00</span><span class="time-label">часов</span></div>
+          <span class="time-colon">:</span>
+          <div class="time-unit"><span class="time-value" id="minutes">00</span><span class="time-label">минут</span></div>
+          <span class="time-colon">:</span>
+          <div class="time-unit"><span class="time-value" id="seconds">00</span><span class="time-label">секунд</span></div>
+        </div>
+        <div class="timer-card-bottom"><span class="tiny-star">✦</span><p id="timer-note">И звёзд на небе становится всё больше</p><span class="tiny-star">✦</span></div>
+      </div>
+
+      <div class="sky-legend" aria-hidden="true">
+        <span class="legend-line"></span>
+        <span class="legend-star">✦</span>
+        <span id="sky-caption">НЕБО НАПОЛНЯЕТСЯ СВЕТОМ</span>
+        <span class="legend-star">✦</span>
+        <span class="legend-line"></span>
+      </div>
+    </section>
+
+
+
+    <footer class="site-footer">
+      <span>СОЗДАНО ИЗ ОЖИДАНИЯ</span>
+      <span class="footer-orbit">✧</span>
+      <span>ПУСТЬ СБУДЕТСЯ САМОЕ ВАЖНОЕ</span>
+    </footer>
+  </main>
+
+
+  <div class="star-tooltip" id="star-tooltip" role="tooltip" hidden>
+    <div class="star-tooltip-head"><strong id="star-tooltip-name">Гость</strong><time id="star-tooltip-date"></time></div>
+    <p class="star-tooltip-description">Именная звезда</p>
+    <span class="star-tooltip-tail">ЧАСТИЦА ТВОЕГО НЕБА</span>
+  </div>
+
+  <div class="formed-caption visually-hidden" id="formed-caption" aria-live="polite" aria-atomic="true">
+    <span class="caption-flare" aria-hidden="true">✦</span>
+    <span id="formed-caption-text">Пусть новый год будет волшебным</span>
+    <span class="caption-flare" aria-hidden="true">✦</span>
+  </div>
+
+  <nav class="experience-toolbar" id="experience-toolbar" aria-label="Интерактивные настройки">
+    <div class="palette-picker" id="palette-picker" aria-label="Выбор цветовой темы" hidden>
+      <span class="palette-current-swatch" id="palette-current-swatch" aria-hidden="true"></span>
+      <label class="visually-hidden" for="palette-select">Цветовая тема</label>
+      <select class="palette-select" id="palette-select" aria-label="Цветовая тема" title="Выбрать цветовую тему">
+        <optgroup label="Тёплые оттенки">
+          <option value="ember">Уголь и янтарь</option>
+          <option value="champagne">Шампань</option>
+          <option value="rose">Розовый кварц</option>
+          <option value="honey">Мёд и корица</option>
+          <option value="sakura">Сакура</option>
+          <option value="crimson">Рубиновая ночь</option>
+          <option value="copper">Медный закат</option>
+          <option value="solar">Солнечная вспышка</option>
+          <option value="desert">Пустынные сумерки</option>
+        </optgroup>
+        <optgroup label="Холодные и водные">
+          <option value="arctic">Арктика</option>
+          <option value="ocean">Глубокий океан</option>
+          <option value="midnight">Лунная ночь</option>
+          <option value="monochrome">Чёрное серебро</option>
+          <option value="coral">Коралловый риф</option>
+        </optgroup>
+        <optgroup label="Природа и сияние">
+          <option value="aurora">Северное сияние</option>
+          <option value="emerald">Изумрудный лес</option>
+          <option value="jade">Нефрит</option>
+        </optgroup>
+        <optgroup label="Космические">
+          <option value="amethyst">Аметист</option>
+          <option value="nebula">Туманность</option>
+          <option value="lavender">Лавандовый сумрак</option>
+          <option value="ultraviolet">Ультрафиолет</option>
+        </optgroup>
+      </select>
+    </div>
+    <label class="visually-hidden" for="explosion-select" id="explosion-select-label" hidden>Тип полуночного взрыва</label>
+    <select class="effect-select" id="explosion-select" aria-label="Тип полуночного взрыва" title="Тип полуночного взрыва" hidden>
+      <option value="supernova">Supernova</option>
+      <option value="spiral">Spiral</option>
+      <option value="ring">Ring</option>
+    </select>
+    <span class="personal-star-count" id="personal-star-count" role="status" aria-live="polite" aria-label="Именные звёзды: 0 из 3" title="Можно зажечь до трёх именных звёзд">0/3 ✦</span>
+    <button class="experience-action show-action" id="show-button" type="button" title="Повторить новогоднее представление" hidden>Повторить шоу</button>
+    <button class="experience-action return-action" id="return-button" type="button" hidden>Вернуться к отсчёту</button>
+    <button class="experience-icon-button" id="fullscreen-toggle" type="button" aria-label="Включить полноэкранный режим" title="На весь экран">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    </button>
+    <span class="visually-hidden" id="experience-status" role="status" aria-live="polite"></span>
+  </nav>
+
+  <button class="debug-toggle" id="debug-toggle" type="button" hidden>DEBUG</button>
+  <aside class="debug-panel" id="debug-panel" aria-label="Панель отладки" hidden>
+    <div class="debug-panel-head">
+      <div><span class="debug-kicker">AFTER MIDNIGHT</span><strong>Режим отладки</strong></div>
+      <button class="debug-close" id="debug-close" type="button" aria-label="Скрыть панель">×</button>
+    </div>
+    <div class="debug-metrics">
+      <div><span>FPS</span><strong id="debug-fps">…</strong></div>
+      <div><span>ЧАСТИЦЫ</span><strong><span id="debug-particles">0</span><small> / </small><span id="debug-limit">0</span></strong></div>
+      <div><span>В БУКВАХ</span><strong id="debug-glyphs">0</strong></div>
+      <div><span>ЗВЁЗДЫ ФОНА</span><strong id="debug-ambient">0</strong></div>
+      <div><span>DPR</span><strong id="debug-dpr">1×</strong></div>
+      <div><span>РЕЖИМ</span><strong id="debug-mode">ОТСЧЁТ</strong></div>
+      <div><span>ЧАСЫ</span><strong id="debug-clock">РЕАЛЬНОЕ</strong></div>
+      <div><span>ФРАЗА</span><strong id="debug-phrase">...</strong></div>
+      <div><span>УСТРОЙСТВО</span><strong id="debug-device">ДЕСКТОП</strong></div>
+      <div><span>ИМЕННЫЕ ЗВЁЗДЫ</span><strong id="debug-personal-stars">0 / 3</strong></div>
+      <div><span>ЭФФЕКТ ВЗРЫВА</span><strong id="debug-explosion">SUPERNOVA</strong></div>
+      <div><span>АНИМАЦИЯ ФРАЗЫ</span><strong id="debug-phrase-animation">...</strong></div>
+      <div><span>КАЧЕСТВО</span><strong id="debug-quality">100%</strong></div>
+      <div><span>ПРОСТРАНСТВО</span><strong id="debug-warp">ПОКОЙ</strong></div>
+      <div><span>РОСТ НЕБА</span><strong id="debug-sky-progress">0%</strong></div>
+    </div>
+    <div class="debug-actions">
+      <button type="button" data-debug-action="last-minute">Тест: вихрь · 60 секунд</button>
+      <button type="button" data-debug-action="converge">Тест: стягивание · от 15 до 10 секунд</button>
+      <button type="button" data-debug-action="ten-seconds">Тест: звёздный отсчёт от 10 до 1</button>
+      <button type="button" data-debug-action="celebrate">Тест: взрыв → пауза → текст</button>
+      <button type="button" data-debug-action="explosion-supernova">Тест взрыва: Supernova</button>
+      <button type="button" data-debug-action="explosion-spiral">Тест взрыва: Spiral</button>
+      <button type="button" data-debug-action="explosion-ring">Тест взрыва: Ring</button>
+      <button type="button" data-debug-action="meteor">Тест: падающая звезда</button>
+      <button type="button" data-debug-action="scatter">Тест: разлёт звёзд по нажатию</button>
+      <button type="button" data-debug-action="spatial-warp">Тест: искажение пространства и мощный выброс</button>
+      <button type="button" data-debug-action="personal-star">Тест: добавить личную звезду</button>
+      <button type="button" data-debug-action="clear-personal-stars">Очистить личные звёзды</button>
+      <button type="button" data-debug-action="rebuild">Пересобрать фразу</button>
+      <button type="button" data-debug-action="next-phrase">Следующая фраза</button>
+      <button type="button" data-debug-action="reset">Вернуть реальное время</button>
+      <button type="button" data-debug-action="pause" id="debug-pause">Пауза анимации</button>
+      <button type="button" data-debug-action="mobile-preview" id="debug-mobile-preview">Включить мобильное превью</button>
+    </div>
+    <label class="debug-density" for="debug-density">
+      <span><span id="debug-density-label">Максимум звёзд · компьютер</span><output id="debug-density-value">2000</output></span>
+      <input id="debug-density" type="range" min="100" max="3000" step="20" value="2000">
+    </label>
+    <p class="debug-hint">Панель доступна только с параметром <code>?debug=1</code>. Мобильное превью также можно сразу открыть через <code>?debug=1&amp;mobile=1</code>. Быстро скрыть/показать: Alt + Shift + D.</p>
+  </aside>
+
+</body>
+</html>
